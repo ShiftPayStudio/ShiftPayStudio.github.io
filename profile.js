@@ -3,6 +3,11 @@
 (() => {
   const KEY = 'shiftpay_profile_v1';
   const PHOTO_KEY = 'shiftpay_profile_photo_v1';
+  const SUPABASE_URL='https://sfiovkercsdxvbwpnbup.supabase.co';
+  const SUPABASE_KEY='sb_publishable_GW1XLknDWIiOal2kbSHdbA_QJ8l9sWn';
+  const PHOTO_BUCKET='profile-photos';
+  const supa=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+  let activeUser=null;
   const $ = id => document.getElementById(id);
   const fields = ['profileName','profileEmail','profileCountry','profileCompany','profilePosition'];
   const currencies = ['USD','EUR','GBP','MYR','IDR','SGD','AUD','CAD','NZD','INR','PHP','THB','JPY','CNY','KRW','AED','SAR','CHF','BRL','MXN','ZAR','NGN','BDT','PKR','VND'];
@@ -93,7 +98,7 @@
     if($('profileLanguage')) $('profileLanguage').value=lang;
     if($('profileCurrency')) $('profileCurrency').value=cur;
     let photo=''; try { photo=localStorage.getItem(PHOTO_KEY)||''; } catch(_){}
-    showPhoto(photo);
+    showPhoto(activeUser?.user_metadata?.avatar_url || photo);
     renderGuide(lang);
   }
   function renderGuide(lang) {
@@ -136,34 +141,69 @@
       if($('profileMessage')) $('profileMessage').textContent='Unable to save. Device storage may be full.';
     }
   }
-  function loadPhoto(file) {
-    if(!file) return;
-    if(!file.type.startsWith('image/')) { alert('Please choose an image file.'); return; }
-    const reader=new FileReader();
-    reader.onload=()=>{
-      const img=new Image();
-      img.onload=()=>{
-        const max=480, scale=Math.min(1,max/Math.max(img.width,img.height));
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(img.width*scale));
-        canvas.height=Math.max(1,Math.round(img.height*scale));
-        const ctx=canvas.getContext('2d');
-        ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        const data=canvas.toDataURL('image/jpeg',0.78);
-        try { localStorage.setItem(PHOTO_KEY,data); showPhoto(data); }
-        catch(_) { alert('Photo is too large for this device storage. Please choose another photo.'); }
+  function compressPhoto(file) {
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>reject(new Error('Unable to read selected photo.'));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onerror=()=>reject(new Error('Unable to open selected photo.'));
+        img.onload=()=>{
+          const max=640,scale=Math.min(1,max/Math.max(img.width,img.height));
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(img.width*scale));
+          canvas.height=Math.max(1,Math.round(img.height*scale));
+          const ctx=canvas.getContext('2d');
+          if(!ctx)return reject(new Error('Image processing is unavailable.'));
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Unable to process photo.')),'image/jpeg',0.82);
+        };
+        img.src=reader.result;
       };
-      img.onerror=()=>alert('Unable to read this image.');
-      img.src=reader.result;
-    };
-    reader.onerror=()=>alert('Unable to open the selected photo.');
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    });
+  }
+  async function loadPhoto(file) {
+    if(!file)return;
+    if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
+    const input=$('profilePhoto');
+    try {
+      if(!supa)throw new Error('Account storage is unavailable. Please refresh while online.');
+      const {data:{user},error:userError}=await supa.auth.getUser();
+      if(userError||!user)throw new Error('Please login again before changing your profile photo.');
+      activeUser=user;
+      const blob=await compressPhoto(file);
+      const path=user.id+'/avatar.jpg';
+      const {error:uploadError}=await supa.storage.from(PHOTO_BUCKET).upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+      if(uploadError)throw uploadError;
+      const {data:{publicUrl}}=supa.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+      const avatarUrl=publicUrl+'?v='+Date.now();
+      const {data:updated,error:updateError}=await supa.auth.updateUser({data:{avatar_url:avatarUrl}});
+      if(updateError)throw updateError;
+      activeUser=updated.user||user;
+      try{localStorage.setItem(PHOTO_KEY,avatarUrl);}catch(_){}
+      showPhoto(avatarUrl);
+      if($('profileMessage'))$('profileMessage').textContent='Profile photo saved to your ShiftPay account.';
+    } catch(error) {
+      alert('Photo was not uploaded: '+(error.message||'Please try again.'));
+    } finally {if(input)input.value='';}
+  }
+  async function loadAccountPhoto() {
+    if(!supa)return;
+    try {
+      const {data:{session}}=await supa.auth.getSession();
+      activeUser=session?.user||null;
+      const url=activeUser?.user_metadata?.avatar_url;
+      if(url)showPhoto(url);
+      else {let old='';try{old=localStorage.getItem(PHOTO_KEY)||'';}catch(_){}showPhoto(old);}
+    } catch(_){}
   }
   function init() {
     if($('profileCurrency')&&!$('profileCurrency').options.length) {
       currencies.forEach(code=>{const o=document.createElement('option');o.value=code;o.textContent=code;$('profileCurrency').appendChild(o);});
     }
     fill(readProfile());
+    loadAccountPhoto();
     $('openProfile')?.addEventListener('click',()=>{fill(readProfile());window.shiftPayShowPage?.('profile');});
     $('profileBack')?.addEventListener('click',()=>window.shiftPayShowPage?.('home'));
     $('profileSave')?.addEventListener('click',save);
