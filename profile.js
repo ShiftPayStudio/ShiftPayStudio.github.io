@@ -208,10 +208,25 @@
     $('profileBack')?.addEventListener('click',()=>window.shiftPayShowPage?.('home'));
     $('profileSave')?.addEventListener('click',save);
     $('profilePhoto')?.addEventListener('change',e=>loadPhoto(e.target.files?.[0]));
-    $('profilePhotoRemove')?.addEventListener('click',()=>{
-      try { localStorage.removeItem(PHOTO_KEY); } catch(_){}
-      if($('profilePhoto')) $('profilePhoto').value='';
-      showPhoto('');
+    $('profilePhotoRemove')?.addEventListener('click',async()=>{
+      if(!confirm('Remove your profile photo from your ShiftPay account?'))return;
+      try{
+        if(supa){
+          const {data:{user},error:userError}=await supa.auth.getUser();
+          if(userError)throw userError;
+          if(user){
+            const {error:removeError}=await supa.storage.from(PHOTO_BUCKET).remove([user.id+'/avatar.jpg']);
+            if(removeError)throw removeError;
+            const {error:updateError}=await supa.auth.updateUser({data:{avatar_url:null}});
+            if(updateError)throw updateError;
+            activeUser={...user,user_metadata:{...user.user_metadata,avatar_url:null}};
+          }
+        }
+        try{localStorage.removeItem(PHOTO_KEY);}catch(_){}
+        if($('profilePhoto'))$('profilePhoto').value='';
+        showPhoto('');
+        if($('profileMessage'))$('profileMessage').textContent='Profile photo removed.';
+      }catch(error){alert('Unable to remove photo: '+(error.message||'Please try again.'));}
     });
     $('profileLanguage')?.addEventListener('change',e=>renderGuide(e.target.value));
     $('profileReset')?.addEventListener('click',()=>{
