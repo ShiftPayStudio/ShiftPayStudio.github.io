@@ -1,0 +1,20 @@
+{
+  "name": "ShiftPay - Salary & Shift Calculator",
+  "short_name": "ShiftPay",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050807",
+  "theme_color": "#050807",
+  "description": "Salary, attendance, overtime, career and productivity tools.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
