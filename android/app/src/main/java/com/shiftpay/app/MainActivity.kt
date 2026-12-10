@@ -16,14 +16,15 @@ import android.graphics.Color
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
-    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
-    private val fileChooserRequestCode = 4102
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private val fileChooserRequestCode = 1001
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(5, 8, 7)
         window.navigationBarColor = Color.rgb(5, 8, 7)
+
         webView = WebView(this)
         webView.layoutParams = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -34,37 +35,42 @@ class MainActivity : Activity() {
         webView.settings.databaseEnabled = true
         webView.settings.loadWithOverviewMode = true
         webView.settings.useWideViewPort = true
+
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
-                view: WebView?,
+                webView: WebView?,
                 filePathCallback: ValueCallback<Array<Uri>>?,
                 fileChooserParams: FileChooserParams?
             ): Boolean {
-                fileChooserCallback?.onReceiveValue(null)
-                fileChooserCallback = filePathCallback
+                this@MainActivity.filePathCallback?.onReceiveValue(null)
+                this@MainActivity.filePathCallback = filePathCallback
 
-                val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "image/*"
                 }
-                if (intent.type.isNullOrBlank()) intent.type = "image/*"
 
                 return try {
-                    startActivityForResult(intent, fileChooserRequestCode)
+                    startActivityForResult(
+                        Intent.createChooser(intent, "Choose profile photo"),
+                        fileChooserRequestCode
+                    )
                     true
-                } catch (_: Exception) {
-                    fileChooserCallback?.onReceiveValue(null)
-                    fileChooserCallback = null
+                } catch (e: Exception) {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = null
                     false
                 }
             }
         }
+
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url ?: return false
                 return !url.host.orEmpty().endsWith("github.io") && url.scheme != "https"
             }
         }
+
         setContentView(webView)
         if (savedInstanceState == null) {
             webView.loadUrl("https://shiftpaystudio.github.io/")
@@ -77,11 +83,13 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == fileChooserRequestCode) {
-            val results = if (resultCode == RESULT_OK) {
-                WebChromeClient.FileChooserParams.parseResult(resultCode, data)
-            } else null
-            fileChooserCallback?.onReceiveValue(results)
-            fileChooserCallback = null
+            val result = if (resultCode == Activity.RESULT_OK) {
+                data?.data?.let { arrayOf(it) }
+            } else {
+                null
+            }
+            filePathCallback?.onReceiveValue(result)
+            filePathCallback = null
         }
     }
 
@@ -94,12 +102,5 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
         else super.onBackPressed()
-    }
-
-    override fun onDestroy() {
-        fileChooserCallback?.onReceiveValue(null)
-        fileChooserCallback = null
-        if (::webView.isInitialized) webView.destroy()
-        super.onDestroy()
     }
 }
