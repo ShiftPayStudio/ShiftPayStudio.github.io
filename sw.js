@@ -1,0 +1,100 @@
+/* ShiftPay Offline-First service worker */
+'use strict';
+const CACHE = 'shiftpay-offline-v22';
+const CORE = [
+  './',
+  './index.html',
+  './tools.html',
+  './offline-career.html',
+  './offline-status.js',
+  './about.html',
+  './privacy-policy.html',
+  './terms.html',
+  './contact.html',
+  './guides.html',
+  './app.js',
+  './attendance.js',
+  './smart-clock.js',
+  './profile.js',
+  './premium.js',
+  './premium-dates.js',
+  './approval.js',
+  './manifest.webmanifest',
+  './icon.svg',
+  './shiftpay-icon.svg',
+  './icon.svg'
+];
+const CAREER_PATHS = ['/jobs.html', '/career-hub'];
+const isCareerRequest = url => CAREER_PATHS.some(path => url.pathname.endsWith(path));
+const isSupabase = url => url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in');
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(CORE.map(async path => {
+      try { await cache.add(new Request(path, {cache:'reload'})); }
+      catch (error) { console.warn('ShiftPay cache skipped:', path, error); }
+    }));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith('shiftpay-') && key !== CACHE).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  const isAllowedCDN = ['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'].includes(url.hostname);
+  if (url.origin !== self.location.origin && !isAllowedCDN) return;
+  if (isAllowedCDN) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
+        return response;
+      } catch (_) {
+        return (await cache.match(request)) || Response.error();
+      }
+    })());
+    return;
+  }
+  if (isCareerRequest(url)) {
+    event.respondWith(fetch(request).catch(() => caches.match('./offline-career.html')));
+    return;
+  }
+  if (isSupabase(url)) return;
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok && !isCareerRequest(url)) {
+          const cache = await caches.open(CACHE);
+          cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        return (await caches.match(request)) || (await caches.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === 'basic') {
+        const cache = await caches.open(CACHE);
+        cache.put(request, response.clone());
+      }
+      return response;
+    } catch (_) {
+      return Response.error();
+    }
+  })());
+});
