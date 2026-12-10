@@ -165,13 +165,29 @@
   }
   async function loadPhoto(file) {
     if(!file)return;
-    if(!file.type.startsWith('image/')){alert('Please choose an image file.');return;}
+    const message=$('profileMessage');
     const input=$('profilePhoto');
+    if(!file.type.startsWith('image/')){
+      if(message)message.textContent='Please choose an image file.';
+      alert('Please choose an image file.');
+      return;
+    }
+    if(message)message.textContent='Image selected. Preparing upload...';
     try {
-      if(!supa)throw new Error('Account storage is unavailable. Please refresh while online.');
+      const localPreview=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result||''));
+        reader.onerror=()=>reject(new Error('Unable to read selected photo.'));
+        reader.readAsDataURL(file);
+      });
+      showPhoto(localPreview);
+      if(!supa)throw new Error('Supabase library unavailable. Refresh ShiftPay while online.');
+      if(message)message.textContent='Connecting to your account...';
       const {data:{user},error:userError}=await supa.auth.getUser();
-      if(userError||!user)throw new Error('Please login again before changing your profile photo.');
+      if(userError)throw userError;
+      if(!user)throw new Error('Please log in again before uploading your profile photo.');
       activeUser=user;
+      if(message)message.textContent='Uploading profile photo...';
       const blob=await compressPhoto(file);
       const path=user.id+'/avatar.jpg';
       const {error:uploadError}=await supa.storage.from(PHOTO_BUCKET).upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
@@ -183,9 +199,11 @@
       activeUser=updated.user||user;
       try{localStorage.setItem(PHOTO_KEY,avatarUrl);}catch(_){}
       showPhoto(avatarUrl);
-      if($('profileMessage'))$('profileMessage').textContent='Profile photo saved to your ShiftPay account.';
+      if(message)message.textContent='Profile photo saved to your ShiftPay account.';
     } catch(error) {
-      alert('Photo was not uploaded: '+(error.message||'Please try again.'));
+      const reason=error?.message||'Please try again.';
+      if(message)message.textContent='Upload failed: '+reason;
+      alert('Photo was not uploaded: '+reason);
     } finally {if(input)input.value='';}
   }
   async function loadAccountPhoto() {
