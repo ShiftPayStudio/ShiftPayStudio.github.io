@@ -113,14 +113,14 @@ const KEY='workstation_web_v01';
 const MODE_KEY='workstation_simple_mode_v1';
 const modeToggle=document.getElementById('modeToggle');
 function applyMode(simple){document.body.classList.toggle('simple-mode',simple);$('modeLabel').textContent=simple?'Simple Mode':'Professional Mode';modeToggle.setAttribute('aria-pressed',String(simple));modeToggle.title=simple?'Tukar ke Professional Mode':'Tukar ke Simple Mode';}
-let simpleMode=localStorage.getItem(MODE_KEY)!=='professional';
-applyMode(simpleMode);
-modeToggle.addEventListener('click',()=>{simpleMode=!simpleMode;localStorage.setItem(MODE_KEY,simpleMode?'simple':'professional');applyMode(simpleMode)});
 const blank={items:[],fuel:[],moves:[],activity:[],settings:{}};
 let db=load();
 function load(){try{return Object.assign({},blank,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return structuredClone(blank)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let simpleMode=localStorage.getItem(MODE_KEY)!=='professional';
+applyMode(simpleMode);
+modeToggle.addEventListener('click',()=>{simpleMode=!simpleMode;localStorage.setItem(MODE_KEY,simpleMode?'simple':'professional');applyMode(simpleMode)});
 const nowLocal=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 $('today').textContent=new Date().toLocaleDateString('en-MY',{day:'2-digit',month:'short',year:'numeric'});
 $('fuelDate').value=nowLocal();$('moveDate').value=nowLocal();
