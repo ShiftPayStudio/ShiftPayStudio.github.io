@@ -51,7 +51,7 @@ footer{text-align:center;color:#777263;font-size:10px;padding:24px}
 </style>
 </head>
 <body>
-<header class="hero"><div class="brandline"><div class="eyebrow">INDUSTRIAL OPERATIONS • ASSET CONTROL</div><h1>WORKSTATION</h1><p>Integrated inventory, fuel and equipment movement management for oil & gas operations.</p></div></header>
+<header class="hero"><div class="brandline"><div class="eyebrow">INDUSTRIAL OPERATIONS • ASSET CONTROL</div><h1>WORKSTATION</h1><p>Integrated inventory, oil stock and equipment movement management for oil & gas operations.</p></div></header>
 <div class="topbar"><div class="brand-mini">WORKSTATION <span>///</span></div><div style="display:flex;align-items:center;gap:12px"><div class="top-status">● LOCAL · <span id="today"></span></div><button class="mode-toggle" id="modeToggle" type="button"><span class="mode-dot"></span><span id="modeLabel">Simple Mode</span></button></div></div>
 <div class="layout">
 <aside><nav class="nav" id="sideNav"><div class="navlabel">OPERATIONS</div><button class="active" data-page="home">⌂ &nbsp; Overview</button><button data-page="inventory">▤ &nbsp; Inventory</button><button data-page="fuel">◉ &nbsp; Oil Register</button><button data-page="movement">⇄ &nbsp; Stock Movement</button><div class="navlabel">MANAGEMENT</div><button data-page="reports">▥ &nbsp; Reports & Backup</button><button data-page="settings">⚙ &nbsp; Workspace Info</button></nav></aside>
@@ -60,7 +60,7 @@ footer{text-align:center;color:#777263;font-size:10px;padding:24px}
 <div class="pagehead"><div><h2>Quick Access</h2><p>Pilih modul untuk terus masuk ke halaman kerja.</p></div></div>
 <div class="card home-quick-card"><div class="grid quick">
 <button data-go="inventory">▤<b>List Barang</b><small>Daftar, cari dan kemas kini barang</small></button>
-<button data-go="fuel">◉<b>Oil Register</b><small>Rekod minyak, gambar dan transaksi</small></button>
+<button data-go="fuel">◉<b>Oil Register</b><small>Senarai stok minyak, gambar dan kuantiti tersedia</small></button>
 <button data-go="movement">⇄<b>Movement</b><small>Barang keluar, pemulangan dan penerima</small></button>
 <button data-go="reports">▥<b>Reports & Backup</b><small>Laporan, eksport dan backup data</small></button>
 <button data-go="settings">⚙<b>Workspace Info</b><small>Maklumat stor dan lokasi operasi</small></button>
@@ -113,7 +113,7 @@ footer{text-align:center;color:#777263;font-size:10px;padding:24px}
 
 <section class="page" id="page-reports">
 <div class="pagehead"><div><h2>Reports & Backup</h2><p>Eksport rekod dan simpan salinan data WORKSTATION.</p></div></div>
-<div class="grid cols"><article class="card"><b>Export Reports</b><p class="muted" style="font-size:11px">Muat turun data sebagai CSV yang boleh dibuka menggunakan Excel. Cetak halaman laporan untuk Save as PDF.</p><div class="actions"><button class="btn" id="exportInventory">Inventory CSV</button><button class="btn secondary" id="exportFuel">Fuel CSV</button><button class="btn secondary" id="exportMoves">Movement CSV</button><button class="btn secondary" id="printReport">Print / Save PDF</button></div></article>
+<div class="grid cols"><article class="card"><b>Export Reports</b><p class="muted" style="font-size:11px">Muat turun senarai barang, stok minyak dan pergerakan sebagai CSV untuk Excel. Cetak halaman laporan untuk Save as PDF.</p><div class="actions"><button class="btn" id="exportInventory">Inventory CSV</button><button class="btn secondary" id="exportFuel">Oil Stock CSV</button><button class="btn secondary" id="exportMoves">Movement CSV</button><button class="btn secondary" id="printReport">Print / Save PDF</button></div></article>
 <article class="card"><b>Backup & Restore</b><p class="muted" style="font-size:11px">Backup semua rekod dan gambar yang disimpan dalam browser ini.</p><div class="actions"><button class="btn" id="backup">Download Backup</button><label class="btn secondary" for="restoreFile">Restore Backup</label><input id="restoreFile" type="file" accept="application/json,.json" hidden></div><div class="notice">Restore akan menggantikan rekod semasa. Buat backup dahulu sebelum restore.</div></article></div>
 <div class="card" style="margin-top:14px"><b>Data Overview</b><div id="dataOverview" class="muted" style="font-size:12px;margin-top:10px"></div></div>
 </section>
