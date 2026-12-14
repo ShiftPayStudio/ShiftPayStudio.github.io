@@ -38,6 +38,11 @@ main{padding:24px clamp(14px,3vw,38px) 90px;max-width:1600px;width:100%;margin:a
 .simple-mode #recent,.simple-mode .notice,.simple-mode .pagehead>.pill{display:none!important}
 .simple-mode .quick button{min-height:82px;padding:13px}
 .simple-mode .quick small{font-size:11px}
+.simple-mode #page-home .home-overview{display:none!important}
+.simple-mode #page-home .home-quick-card{width:100%;max-width:1050px}
+.simple-mode #page-home .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.simple-mode #page-home .quick button{min-height:112px;padding:17px}
+.simple-mode #page-home .pagehead h2{font-size:25px}
 @media(max-width:850px){.mode-toggle{padding:7px 9px;font-size:10px}.simple-mode .hero{min-height:135px}}
 
 footer{text-align:center;color:#777263;font-size:10px;padding:24px}
@@ -52,11 +57,17 @@ footer{text-align:center;color:#777263;font-size:10px;padding:24px}
 <aside><nav class="nav" id="sideNav"><div class="navlabel">OPERATIONS</div><button class="active" data-page="home">⌂ &nbsp; Overview</button><button data-page="inventory">▤ &nbsp; Inventory</button><button data-page="fuel">◉ &nbsp; Oil Register</button><button data-page="movement">⇄ &nbsp; Stock Movement</button><div class="navlabel">MANAGEMENT</div><button data-page="reports">▥ &nbsp; Reports & Backup</button><button data-page="settings">⚙ &nbsp; Workspace Info</button></nav></aside>
 <main>
 <section class="page active" id="page-home">
-<div class="pagehead"><div><h2>Operations Overview</h2><p>Ringkasan aset dan aktiviti stor anda.</p></div><span class="pill">DEMO WORKSPACE</span></div>
-<div class="grid stats"><article class="stat"><small>TOTAL INVENTORY</small><strong id="sItems">0</strong><span>Item berdaftar</span></article><article class="stat"><small>FUEL BALANCE</small><strong id="sFuel">0 L</strong><span>Anggaran baki semua jenis</span></article><article class="stat"><small>ITEMS ON LOAN</small><strong id="sLoan">0</strong><span>Belum dipulangkan</span></article><article class="stat"><small>LOW STOCK ALERT</small><strong id="sLow">0</strong><span>Di bawah paras minimum</span></article></div>
-<div class="grid cols"><article class="card"><div class="toolbar"><div><b>Quick Access</b><div class="muted" style="font-size:10px">Pilih modul operasi</div></div></div><div class="grid quick"><button data-go="inventory">▤<b>Inventory</b><small>Daftar dan kemas kini barang</small></button><button data-go="fuel">◉<b>Oil Register</b><small>Senarai minyak, gambar dan transaksi</small></button><button data-go="movement">⇄<b>Stock Movement</b><small>Pinjaman dan pemulangan</small></button><button data-go="reports">▥<b>Reports</b><small>Eksport dan backup data</small></button><button data-go="inventory">▦<b>Scan / Capture</b><small>Barcode dan kamera</small></button><button data-go="settings">⚙<b>Workspace</b><small>Maklumat stor</small></button></div></article>
-<article class="card"><b>Recent Activity</b><p class="muted" style="font-size:10px">Aktiviti terkini dalam peranti ini.</p><div id="recent"><div class="empty">Belum ada aktiviti direkodkan.</div></div></article></div>
-<div class="notice">Nota: Ini ialah versi web review. Data disimpan dalam browser/peranti ini sahaja buat masa ini. Gunakan Backup secara berkala. Belum disambungkan ke pangkalan data awan atau akaun pengguna.</div>
+<div class="pagehead"><div><h2>Quick Access</h2><p>Pilih modul untuk terus masuk ke halaman kerja.</p></div></div>
+<div class="card home-quick-card"><div class="grid quick">
+<button data-go="inventory">▤<b>List Barang</b><small>Daftar, cari dan kemas kini barang</small></button>
+<button data-go="fuel">◉<b>Oil Register</b><small>Rekod minyak, gambar dan transaksi</small></button>
+<button data-go="movement">⇄<b>Movement</b><small>Barang keluar, pemulangan dan penerima</small></button>
+<button data-go="reports">▥<b>Reports & Backup</b><small>Laporan, eksport dan backup data</small></button>
+<button data-go="settings">⚙<b>Workspace Info</b><small>Maklumat stor dan lokasi operasi</small></button>
+</div></div>
+<div class="home-overview grid stats"><article class="stat"><small>TOTAL INVENTORY</small><strong id="sItems">0</strong><span>Item berdaftar</span></article><article class="stat"><small>OIL BALANCE</small><strong id="sFuel">0 L</strong><span>Anggaran baki semua jenis</span></article><article class="stat"><small>ITEMS ON LOAN</small><strong id="sLoan">0</strong><span>Belum dipulangkan</span></article><article class="stat"><small>LOW STOCK ALERT</small><strong id="sLow">0</strong><span>Di bawah paras minimum</span></article></div>
+<div class="home-overview card"><b>Recent Activity</b><p class="muted" style="font-size:10px">Aktiviti terkini dalam peranti ini.</p><div id="recent"><div class="empty">Belum ada aktiviti direkodkan.</div></div></div>
+<div class="home-overview notice">Nota: Data disimpan dalam browser/peranti ini sahaja buat masa ini. Gunakan Backup secara berkala.</div>
 </section>
 
 <section class="page" id="page-inventory">
